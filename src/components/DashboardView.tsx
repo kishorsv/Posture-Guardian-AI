@@ -2,36 +2,49 @@ import React, { useState } from "react";
 import {
   Activity,
   ArrowRight,
+  Bell,
+  BellOff,
+  BookOpen,
   Bot,
+  Briefcase,
   Camera,
   CheckCircle2,
   ChevronRight,
   Clock,
+  Code,
   Compass,
+  Download,
   Flame,
   HeartPulse,
   Info,
   Laptop,
   Lightbulb,
+  Maximize2,
+  Minimize2,
+  Monitor,
+  Pause,
+  PenTool,
   Play,
+  RefreshCw,
   RotateCcw,
   Shield,
+  ShieldAlert,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Target,
   Timer,
-  Video,
-  Zap,
-  BookOpen,
-  Code,
-  PenTool,
   Users,
-  Briefcase,
+  Video,
+  Volume2,
+  VolumeX,
+  Zap,
 } from "lucide-react";
 import { DailyAnalytics, FocusActivity, FocusSessionState, PostureMetrics, UserProfile } from "../types/posture";
 import { ComfortZoneGauge } from "./ComfortZoneGauge";
 import { AmbientFocusTimer } from "./AmbientFocusTimer";
 import { PostureTrendWidget } from "./PostureTrendWidget";
+import { soundService } from "../services/soundService";
 
 interface DashboardViewProps {
   metrics: PostureMetrics;
@@ -67,6 +80,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onStopFocus,
 }) => {
   const [selectedActivity, setSelectedActivity] = useState<FocusActivity>("Coding");
+  const [isMinimalMode, setIsMinimalMode] = useState<boolean>(false);
+  const [isAlertsMuted, setIsAlertsMuted] = useState<boolean>(false);
+  const [isPausedAlerts, setIsPausedAlerts] = useState<boolean>(false);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -79,16 +95,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     averageScore: 94,
     monitoringMinutes: 140,
     goodPosturePercent: 92,
-    correctionsCount: 5,
-    longestGoodStreakMin: 52,
+    correctionsCount: 3,
+    longestGoodStreakMin: 47,
   };
-
-  const remainingFocusMins = focusSession.isActive
-    ? Math.max(0, focusSession.targetMinutes - Math.floor(focusSession.elapsedSeconds / 60))
-    : 45;
-  const remainingFocusSecs = focusSession.isActive
-    ? (60 - (focusSession.elapsedSeconds % 60)) % 60
-    : 0;
 
   const activities: { id: FocusActivity; label: string; icon: any }[] = [
     { id: "Coding", label: "Coding", icon: Code },
@@ -104,34 +113,151 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     if (onSelectActivity) onSelectActivity(act);
   };
 
+  const handleMuteToggle = () => {
+    setIsAlertsMuted(!isAlertsMuted);
+    if (!isAlertsMuted) {
+      soundService.play("soft", 0.3);
+    }
+  };
+
+  // If user activated Minimal Mode (Requirement 28)
+  if (isMinimalMode) {
+    return (
+      <div className="max-w-xl mx-auto py-12 px-4 space-y-6 animate-in fade-in zoom-in-95 duration-200">
+        <div className="bg-[#0A0A0A] border border-emerald-500/30 rounded-3xl p-8 shadow-2xl shadow-emerald-500/10 text-center space-y-6 relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4">
+            <button
+              onClick={() => setIsMinimalMode(false)}
+              className="p-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-all text-xs flex items-center gap-1.5 cursor-pointer"
+              title="Expand Full Dashboard"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span>Full View</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+              <ShieldCheck className="w-8 h-8 animate-pulse" />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-mono-code font-bold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span>GUARDIAN ACTIVE</span>
+              </div>
+              <h3 className="font-heading text-2xl font-bold text-white mt-2">
+                Natural Posture
+              </h3>
+              <p className="text-xs text-slate-400 mt-1">
+                Monitoring silently in background. Only excessive, sustained deviations will trigger alerts.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 font-mono-code text-xs text-slate-300 grid grid-cols-2 gap-3">
+            <div className="text-left">
+              <span className="text-slate-500 block text-[10px] uppercase font-bold">Natural Zone</span>
+              <span className="text-emerald-400 font-bold text-base">
+                {isCameraActive ? `${metrics.score}%` : "94%"}
+              </span>
+            </div>
+            <div className="text-right">
+              <span className="text-slate-500 block text-[10px] uppercase font-bold">Alert Mode</span>
+              <span className="text-slate-200 font-bold text-base">
+                {isAlertsMuted ? "MUTED" : "SOUND + NOTIFY"}
+              </span>
+            </div>
+          </div>
+
+          {/* Compact Quick Actions */}
+          <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800">
+            <button
+              onClick={() => setIsPausedAlerts(!isPausedAlerts)}
+              className={`p-2.5 rounded-xl border text-xs font-medium flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                isPausedAlerts
+                  ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                  : "bg-slate-900 text-slate-300 border-slate-800 hover:text-white"
+              }`}
+            >
+              <Pause className="w-4 h-4" />
+              <span className="text-[10px]">{isPausedAlerts ? "Resume" : "Pause"}</span>
+            </button>
+
+            <button
+              onClick={handleMuteToggle}
+              className={`p-2.5 rounded-xl border text-xs font-medium flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                isAlertsMuted
+                  ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                  : "bg-slate-900 text-slate-300 border-slate-800 hover:text-white"
+              }`}
+            >
+              {isAlertsMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
+              <span className="text-[10px]">{isAlertsMuted ? "Unmute" : "Mute"}</span>
+            </button>
+
+            <button
+              onClick={onOpenCalibration}
+              className="p-2.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-medium flex flex-col items-center gap-1 transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4 text-cyan-400" />
+              <span className="text-[10px]">Recalibrate</span>
+            </button>
+
+            <button
+              onClick={onToggleCamera}
+              className="p-2.5 rounded-xl bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-medium flex flex-col items-center gap-1 transition-all cursor-pointer"
+            >
+              <Camera className="w-4 h-4 text-rose-400" />
+              <span className="text-[10px]">Stop</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* High Density Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-800/60">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
-            {getGreeting()}, {user.name.split(" ")[0]}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+              {getGreeting()}, {user.name.split(" ")[0]}
+            </h2>
+            <span className="text-xs font-mono-code font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              Work Naturally. Stay Aware.
+            </span>
+          </div>
           <p className="text-sm text-slate-400 mt-0.5">
-            Your silent posture guardian is calibrated and standing by.
+            Your silent posture guardian observes your personalized comfort zone.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            onClick={() => setIsMinimalMode(true)}
+            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            title="Switch to Minimal Productivity Mode"
+          >
+            <Minimize2 className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Minimal Mode</span>
+          </button>
+
           <button
             onClick={onOpenBackgroundGuardian}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Shield className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Background Guardian</span>
+            <span>Background Sentry</span>
           </button>
 
           <button
             onClick={() => onNavigateTab("monitor")}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Video className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Monitor HUD</span>
+            <span>Live HUD</span>
           </button>
 
           <button
@@ -148,14 +274,87 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
+      {/* QUICK CONTROL STRIP (Requirement 25) */}
+      <div className="bg-[#0A0A0A] border border-slate-800/90 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono-code">
+              GUARDIAN
+            </span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold font-mono-code">
+              <span className={`w-2 h-2 rounded-full ${isCameraActive ? "bg-emerald-400 animate-pulse" : "bg-emerald-500"}`} />
+              <span>ACTIVE</span>
+            </div>
+          </div>
+
+          <div className="h-4 w-px bg-slate-800 hidden sm:block" />
+
+          <div className="flex items-center gap-3 text-xs">
+            <div>
+              <span className="text-slate-500 mr-1">Posture:</span>
+              <span className="font-semibold text-emerald-400">Natural</span>
+            </div>
+            <div>
+              <span className="text-slate-500 mr-1">Alerts:</span>
+              <span className={`font-semibold ${isAlertsMuted ? "text-rose-400" : "text-slate-200"}`}>
+                {isAlertsMuted ? "MUTED" : isPausedAlerts ? "PAUSED" : "ON"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Buttons: [ Pause ] [ Mute ] [ Recalibrate ] [ Stop ] */}
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <button
+            onClick={() => setIsPausedAlerts(!isPausedAlerts)}
+            className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+              isPausedAlerts
+                ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                : "bg-slate-900 text-slate-300 hover:text-white border-slate-800"
+            }`}
+          >
+            <Pause className="w-3 h-3" />
+            <span>{isPausedAlerts ? "Resume" : "Pause"}</span>
+          </button>
+
+          <button
+            onClick={handleMuteToggle}
+            className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+              isAlertsMuted
+                ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                : "bg-slate-900 text-slate-300 hover:text-white border-slate-800"
+            }`}
+          >
+            {isAlertsMuted ? <VolumeX className="w-3 h-3 text-rose-400" /> : <Volume2 className="w-3 h-3 text-emerald-400" />}
+            <span>{isAlertsMuted ? "Unmute" : "Mute"}</span>
+          </button>
+
+          <button
+            onClick={onOpenCalibration}
+            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3 text-cyan-400" />
+            <span>Recalibrate</span>
+          </button>
+
+          <button
+            onClick={onToggleCamera}
+            className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <Camera className="w-3 h-3 text-rose-400" />
+            <span>Stop</span>
+          </button>
+        </div>
+      </div>
+
       {/* Activity Selector: "What are you doing?" */}
-      <div className="bg-[#0B0F1A] border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
+      <div className="bg-[#0A0A0A] border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono-code">
-              Current Activity
+              Current Work Mode
             </span>
-            <span className="text-[10px] text-slate-500">Adapts posture threshold to your work mode</span>
+            <span className="text-[10px] text-slate-500">Adapts natural movement tolerance to your activity</span>
           </div>
           <span className="text-xs text-emerald-400 font-mono-code font-bold">
             {selectedActivity}
@@ -188,74 +387,82 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left 8-Column Block */}
         <div className="lg:col-span-8 flex flex-col gap-6">
-          {/* Top Hero Container (Skeleton & Live Telemetry) */}
-          <div className="relative flex-1 min-h-[380px] bg-slate-900 rounded-[32px] border border-slate-800 overflow-hidden shadow-2xl flex flex-col justify-between p-6">
-            {/* Background Texture & Skeleton Graphic */}
-            <div className="absolute inset-0 bg-[#0F172A] flex items-center justify-center pointer-events-none">
-              <div className="w-full h-full opacity-40 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-slate-700 via-transparent to-transparent"></div>
-              <svg className="absolute w-4/5 h-4/5 text-emerald-500/40" viewBox="0 0 200 200" fill="none">
+          {/* REQUIREMENT 26: CURRENT POSTURE - NATURAL HERO CARD */}
+          <div className="relative flex-1 min-h-[380px] bg-[#0A0A0A] rounded-[32px] border border-slate-800 overflow-hidden shadow-2xl flex flex-col justify-between p-6 sm:p-7">
+            {/* Background Texture & Silhouette Vector */}
+            <div className="absolute inset-0 bg-[#070B12] flex items-center justify-center pointer-events-none opacity-40">
+              <div className="w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-950/40 via-transparent to-transparent" />
+              <svg className="absolute w-3/4 h-3/4 text-emerald-500/20" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="30" r="12" stroke="currentColor" strokeWidth="2" />
                 <path
-                  d="M100 20 L100 80 M70 45 L130 45 M70 45 L70 85 M130 45 L130 85 M100 80 L100 130 M100 130 L70 170 M100 130 L130 170"
+                  d="M100 42 L100 110 M70 65 L130 65 M70 65 L65 110 M130 65 L135 110 M100 110 L75 160 M100 110 L125 160"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                 />
-                <circle cx="100" cy="30" r="12" stroke="currentColor" strokeWidth="2" />
-                <circle cx="70" cy="45" r="3" fill="currentColor" />
-                <circle cx="130" cy="45" r="3" fill="currentColor" />
-                <circle cx="100" cy="80" r="3" fill="currentColor" />
               </svg>
             </div>
 
-            {/* Top Live Badge */}
+            {/* Top Status Header */}
             <div className="relative z-10 flex items-center justify-between">
-              <div className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 flex items-center gap-3">
-                <div className={`w-2 h-2 rounded-full ${isCameraActive ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`}></div>
-                <span className="text-xs font-bold tracking-widest uppercase font-mono-code text-white">
-                  {isCameraActive ? "Live AI Processing" : "Offline / Standby"}
+              <div>
+                <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400 block">
+                  CURRENT POSTURE STATUS
                 </span>
-              </div>
-
-              <div className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 text-xs font-mono-code text-emerald-400 font-bold">
-                Spine Vert: {metrics.spineVerticality}%
-              </div>
-            </div>
-
-            {/* Bottom Floating Telemetry & Session CTA */}
-            <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-4 pt-24">
-              <div className="bg-black/50 backdrop-blur-lg p-4 rounded-2xl border border-white/10 space-y-1.5">
-                <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider font-mono-code">
-                  Alignment Confidence
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-36 h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(16,185,129,0.6)]"
-                      style={{ width: `${isCameraActive ? metrics.confidence : 95}%` }}
-                    ></div>
-                  </div>
-                  <span className="text-xs font-mono-code font-bold text-emerald-400">
-                    {isCameraActive ? `${metrics.confidence}%` : "95%"}
+                <div className="flex items-center gap-3 mt-1">
+                  <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_12px_rgba(16,185,129,0.8)]" />
+                  <span className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                    NATURAL
                   </span>
                 </div>
               </div>
 
-              <button
-                onClick={onToggleCamera}
-                className="bg-emerald-500 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-3 cursor-pointer hover:bg-emerald-400 transition-all text-xs tracking-wider uppercase"
-              >
-                {isCameraActive ? (
-                  <>
-                    <span className="w-2.5 h-2.5 bg-slate-950 rounded-sm"></span>
-                    <span>PAUSE MONITORING</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>LAUNCH AI SENTRY</span>
-                  </>
-                )}
-              </button>
+              <div className="bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs font-mono-code text-emerald-400 font-bold">
+                Spine Vert: {metrics.spineVerticality}%
+              </div>
+            </div>
+
+            {/* Middle Natural Range Visual Bar (Requirement 26) */}
+            <div className="relative z-10 my-6 bg-slate-900/70 p-4 rounded-2xl border border-slate-800/80 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono-code text-slate-400 uppercase font-bold">
+                  Natural Posture Range
+                </span>
+                <span className="font-mono-code font-bold text-emerald-400 text-sm">
+                  {isCameraActive ? `${metrics.score}%` : "94%"}
+                </span>
+              </div>
+              <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
+                  style={{ width: `${isCameraActive ? metrics.score : 94}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Your posture remained within your personalized natural comfort zone for {isCameraActive ? metrics.score : 94}% of monitored time.
+              </p>
+            </div>
+
+            {/* Bottom Telemetry Strip: Monitoring, Alerts Today, Last Alert */}
+            <div className="relative z-10 grid grid-cols-3 gap-3 text-center border-t border-slate-800/80 pt-4">
+              <div>
+                <span className="text-[10px] font-mono-code text-slate-500 uppercase block">Monitoring</span>
+                <span className="font-mono-code font-bold text-white text-sm">
+                  {Math.floor(todayData.monitoringMinutes / 60)}h {todayData.monitoringMinutes % 60}m
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono-code text-slate-500 uppercase block">Alerts Today</span>
+                <span className="font-mono-code font-bold text-emerald-400 text-sm">
+                  {todayData.correctionsCount}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono-code text-slate-500 uppercase block">Last Alert</span>
+                <span className="font-mono-code font-bold text-slate-300 text-sm">
+                  42 min ago
+                </span>
+              </div>
             </div>
           </div>
 
@@ -265,45 +472,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             isCameraActive={isCameraActive}
             delaySeconds={30}
           />
-
-          {/* Bottom 3-Card Metric Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-slate-900/40 border border-slate-800 p-5 rounded-3xl space-y-1">
-              <div className="text-slate-500 text-xs font-bold uppercase tracking-wider font-mono-code">
-                Posture Score
-              </div>
-              <div className="text-3xl font-bold text-emerald-400">
-                {isCameraActive ? `${metrics.score}%` : `${todayData.averageScore}%`}
-              </div>
-              <div className="text-[10px] text-slate-500">
-                {metrics.score >= 90 ? "+4% from yesterday" : metrics.statusLabel}
-              </div>
-            </div>
-
-            <div className="bg-slate-900/40 border border-slate-800 p-5 rounded-3xl space-y-1">
-              <div className="text-slate-500 text-xs font-bold uppercase tracking-wider font-mono-code">
-                Corrections
-              </div>
-              <div className="text-3xl font-bold text-white">
-                {todayData.correctionsCount}
-              </div>
-              <div className="text-[10px] text-slate-500">
-                24m since last alert
-              </div>
-            </div>
-
-            <div className="bg-slate-900/40 border border-slate-800 p-5 rounded-3xl space-y-1">
-              <div className="text-slate-500 text-xs font-bold uppercase tracking-wider font-mono-code">
-                Focus Time
-              </div>
-              <div className="text-3xl font-bold text-white">
-                {Math.floor(todayData.monitoringMinutes / 60)}h {todayData.monitoringMinutes % 60}m
-              </div>
-              <div className="text-[10px] text-emerald-500 font-medium">
-                Goal: 4h 00m (Daily Target)
-              </div>
-            </div>
-          </div>
 
           {/* 60-Minute Posture Trend Recharts Area Chart Widget */}
           <PostureTrendWidget
@@ -316,7 +484,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Right 4-Column Block */}
         <div className="lg:col-span-4 flex flex-col gap-6">
           {/* Posture Score & Ambient Focus Timer Card */}
-          <div className="bg-gradient-to-br from-[#0B0F1A] to-slate-900/90 p-6 sm:p-7 rounded-[32px] border border-slate-800 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#0A0A0A] to-[#0D131F] p-6 sm:p-7 rounded-[32px] border border-slate-800 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
             {/* Ambient Background Glow when session active */}
             {focusSession.isActive && (
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none animate-pulse" />
@@ -360,7 +528,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <p className="text-xs text-slate-400 italic max-w-[240px] mx-auto leading-relaxed">
                 {focusSession.isActive
                   ? "Ambient ring tracks focus interval while the inner core guards your spinal angle."
-                  : '"The secret of your future is hidden in your daily posture routine."'}
+                  : '"Work naturally. Stay aware. Let AI guard your focus."'}
               </p>
             </div>
 
@@ -376,41 +544,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Posture Coach Tips Card */}
-          <div className="flex-1 bg-[#0B0F1A] border border-slate-800 rounded-[32px] p-6 space-y-4">
+          {/* Desktop Companion & PWA Card (Requirement 18 & 19) */}
+          <div className="bg-[#0A0A0A] border border-slate-800 rounded-[32px] p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <h4 className="font-bold text-sm tracking-wide text-white flex items-center gap-2">
-                <Bot className="w-4 h-4 text-emerald-400" />
-                POSTURE COACH
+                <Laptop className="w-4 h-4 text-emerald-400" />
+                CROSS-PLATFORM MODES
               </h4>
-              <span className="text-[10px] font-mono-code font-bold bg-slate-800 px-2 py-1 rounded text-emerald-400 border border-slate-700">
-                AI TIPS
+              <span className="text-[10px] font-mono-code font-bold bg-slate-900 px-2 py-0.5 rounded text-emerald-400 border border-slate-800">
+                PWA / TRAY
               </span>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex items-start gap-3.5 p-3.5 bg-slate-900/50 rounded-2xl border border-slate-800/50">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
-                  <Lightbulb className="w-4 h-4" />
+            <div className="space-y-3 text-xs">
+              <div className="p-3.5 bg-slate-900/60 rounded-2xl border border-slate-800/70 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-white flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Install Posture Guardian (PWA)</span>
+                  </span>
+                  <span className="text-[10px] font-mono-code text-emerald-400 font-bold">READY</span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  You tend to lean forward at the 40-minute mark. Try moving your monitor 2 inches closer.
+                <p className="text-slate-400 text-[11px] leading-relaxed">
+                  Run as a standalone window with native OS notification badges and persistent settings.
                 </p>
               </div>
 
-              <div className="flex items-start gap-3.5 p-3.5 bg-slate-900/50 rounded-2xl border border-slate-800/50 opacity-80">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
+              <div className="p-3.5 bg-slate-900/60 rounded-2xl border border-slate-800/70 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-white flex items-center gap-1.5">
+                    <Monitor className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Desktop Companion (Tray)</span>
+                  </span>
+                  <span className="text-[10px] font-mono-code text-slate-500 font-bold">ARCH READY</span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Shoulder alignment has improved by 12% compared to last week. Keep it up!
+                <p className="text-slate-400 text-[11px] leading-relaxed">
+                  Provides background menu bar sentry across VS Code, Chrome, Terminal, and desktop tools.
                 </p>
               </div>
             </div>
 
             <div className="pt-2 text-center">
               <p className="text-[10px] text-slate-500 leading-relaxed px-2">
-                Posture Guardian AI provides general ergonomic awareness. It is not a medical tool and does not replace medical advice.
+                Posture Guardian AI provides general ergonomic awareness. It is not a medical tool and does not diagnose medical conditions.
               </p>
             </div>
           </div>
@@ -419,4 +595,3 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     </div>
   );
 };
-

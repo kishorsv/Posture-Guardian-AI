@@ -94,7 +94,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           </div>
           {tagline && (
             <span className="text-[11px] text-slate-400 font-medium tracking-wide">
-              Stay Natural. Stay Focused.
+              Work Naturally. Stay Aware.
             </span>
           )}
         </div>

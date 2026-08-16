@@ -66,8 +66,8 @@ export class SmartAlertEngine {
     if (!("Notification" in window)) return false;
     if (Notification.permission === "granted") {
       this.sendBrowserNotification(
-        "Alert System Active",
-        "Your posture guardian is actively observing your alignment. Keep up the good posture!"
+        "Posture Guardian",
+        "This is a Posture Guardian test alert."
       );
       return true;
     }
@@ -156,8 +156,8 @@ export class SmartAlertEngine {
       // 1. Native browser notification for background tab awareness
       if (alertsConfig.notificationEnabled) {
         this.sendBrowserNotification(
-          title,
-          "Your posture has moved outside your comfort zone. Take a moment to reset your alignment."
+          "Posture Guardian",
+          "Your posture has been bent forward for a while. Take a moment to reset."
         );
       }
 

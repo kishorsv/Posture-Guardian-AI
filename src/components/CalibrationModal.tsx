@@ -51,23 +51,23 @@ export const CalibrationModal: React.FC<CalibrationModalProps> = ({
   const steps = [
     {
       num: 1,
-      title: "Natural Sitting Position",
-      description: "Sit naturally in your normal working or coding position with back comfortably supported.",
+      title: "Sit Naturally As You Work",
+      description: "Sit in your normal comfortable working position. Do NOT sit artificially rigid or straight — just as you normally work.",
     },
     {
       num: 2,
       title: "Frame Alignment",
-      description: "Ensure your face and upper chest are positioned in the central field of your camera.",
+      description: "Ensure your head, neck, and upper torso are visible in the central field of your camera.",
     },
     {
       num: 3,
-      title: "Shoulders Visible",
-      description: "Keep both left and right shoulders visible in the video frame, resting symmetrically.",
+      title: "Shoulder Baseline",
+      description: "Keep both shoulders comfortably visible in the frame in your natural working posture.",
     },
     {
       num: 4,
-      title: "Lock Baseline Alignment",
-      description: "Hold your preferred comfortable, healthy posture and look forward at your monitor.",
+      title: "Create Natural Comfort Zone",
+      description: "Look naturally forward toward your screen while the AI records your individual baseline tolerance.",
     },
   ];
 
