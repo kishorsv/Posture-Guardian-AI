@@ -31,6 +31,7 @@ import {
 import { DailyAnalytics, FocusActivity, FocusSessionState, PostureMetrics, UserProfile } from "../types/posture";
 import { ComfortZoneGauge } from "./ComfortZoneGauge";
 import { AmbientFocusTimer } from "./AmbientFocusTimer";
+import { PostureTrendWidget } from "./PostureTrendWidget";
 
 interface DashboardViewProps {
   metrics: PostureMetrics;
@@ -303,6 +304,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 60-Minute Posture Trend Recharts Area Chart Widget */}
+          <PostureTrendWidget
+            metrics={metrics}
+            isCameraActive={isCameraActive}
+            analytics={analytics}
+          />
         </div>
 
         {/* Right 4-Column Block */}
