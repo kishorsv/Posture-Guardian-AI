@@ -14,11 +14,14 @@ import {
   Timer,
   Trash2,
   Volume2,
+  VolumeX,
   Zap,
   Download,
   AlertTriangle,
   Monitor,
   Eye,
+  Music,
+  Radio,
 } from "lucide-react";
 import { AppSettings, SoundAlertStyle } from "../types/posture";
 import { soundService } from "../services/soundService";
@@ -42,18 +45,66 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const [saveToast, setSaveToast] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+  const [auditioningSound, setAuditioningSound] = useState<SoundAlertStyle | null>(null);
 
-  const soundStyles: { id: SoundAlertStyle; label: string; desc: string }[] = [
-    { id: "soft", label: "Gentle Chime", desc: "Soft organic harmonic chime" },
-    { id: "bell", label: "Zen Singing Bowl", desc: "Calm mindfulness bell" },
-    { id: "chime", label: "Pure Chime", desc: "Clean dual tone reminder" },
-    { id: "focus", label: "Deep Focus Tone", desc: "Minimalist soothing low frequency cue" },
+  const soundStyles: {
+    id: SoundAlertStyle;
+    name: string;
+    label: string;
+    desc: string;
+    frequency: string;
+    toneTag: string;
+  }[] = [
+    {
+      id: "soft",
+      name: "Gentle",
+      label: "Gentle Chime",
+      desc: "Soft, organic harmonic chime for non-intrusive posture corrections",
+      frequency: "440Hz – 880Hz Sine",
+      toneTag: "Warm & Subtle",
+    },
+    {
+      id: "focus",
+      name: "Focus",
+      label: "Deep Focus Tone",
+      desc: "Minimalist, soothing low-frequency cue that preserves concentration",
+      frequency: "130Hz – 329Hz Zen Wave",
+      toneTag: "Zen & Flow",
+    },
+    {
+      id: "chime",
+      name: "Attention",
+      label: "Attention Alert",
+      desc: "Crisp dual-tone glass chime that cuts through background chatter",
+      frequency: "587Hz – 1174Hz Acoustic",
+      toneTag: "Clear & Crisp",
+    },
+    {
+      id: "bell",
+      name: "Mindfulness Bell",
+      label: "Tibetan Singing Bowl",
+      desc: "Deep resonance with 528Hz clarity harmonics for mindful grounding",
+      frequency: "528Hz Solfeggio Harmonic",
+      toneTag: "Resonant Harmony",
+    },
   ];
 
-  const handleTestSound = (style: SoundAlertStyle) => {
+  const handleAuditionSound = (style: SoundAlertStyle, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setAuditioningSound(style);
     soundService.play(style, settings.alerts.volume);
-    setTestResult(`Played audio test: ${style}`);
-    setTimeout(() => setTestResult(null), 3000);
+    setTestResult(`Auditioning "${style}" tone...`);
+    setTimeout(() => {
+      setAuditioningSound((current) => (current === style ? null : current));
+    }, 1200);
+  };
+
+  const handleSelectDefaultSound = (style: SoundAlertStyle) => {
+    handleSave({
+      ...settings,
+      alerts: { ...settings.alerts, soundStyle: style },
+    });
+    handleAuditionSound(style);
   };
 
   const handleTestNotification = async () => {
@@ -76,7 +127,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const handleTestAll = async () => {
-    soundService.play(settings.alerts.soundStyle, settings.alerts.volume);
+    handleAuditionSound(settings.alerts.soundStyle);
     if (onTriggerTestVisualAlert) onTriggerTestVisualAlert();
     await smartAlertEngine.requestNotificationPermission();
     smartAlertEngine.sendTestNotification();
@@ -165,7 +216,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <button
             type="button"
-            onClick={() => handleTestSound(settings.alerts.soundStyle)}
+            onClick={() => handleAuditionSound(settings.alerts.soundStyle)}
             className="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer"
           >
             <Volume2 className="w-4 h-4 text-cyan-400" />
@@ -299,43 +350,135 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
 
-          {/* Sound Type Selection */}
-          <div className="space-y-2">
-            <span className="text-slate-300 font-medium block">Sound Alert Style</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {soundStyles.map((style) => (
-                <div
-                  key={style.id}
-                  onClick={() => {
+          {/* Sound Type Selection & Auditioning Studio */}
+          <div className="space-y-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-slate-200 font-semibold block text-sm flex items-center gap-2">
+                  <Music className="w-4 h-4 text-emerald-400" />
+                  <span>Notification Sound Style & Audition Studio</span>
+                </span>
+                <p className="text-slate-400 text-xs mt-0.5">
+                  Click <strong className="text-emerald-400">Play</strong> to preview any tone, then select your default alert sound.
+                </p>
+              </div>
+
+              {/* Volume Slider Control */}
+              <div className="flex items-center gap-2.5 bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-slate-800 shrink-0">
+                <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-[11px] font-mono-code text-slate-300">
+                  {Math.round(settings.alerts.volume * 100)}%
+                </span>
+                <input
+                  type="range"
+                  min={0.1}
+                  max={1.0}
+                  step={0.05}
+                  value={settings.alerts.volume}
+                  onChange={(e) => {
+                    const newVol = parseFloat(e.target.value);
                     handleSave({
                       ...settings,
-                      alerts: { ...settings.alerts, soundStyle: style.id },
+                      alerts: { ...settings.alerts, volume: newVol },
                     });
-                    handleTestSound(style.id);
                   }}
-                  className={`p-3.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
-                    settings.alerts.soundStyle === style.id
-                      ? "bg-emerald-500/10 border-emerald-500/40 text-white"
-                      : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  <div>
-                    <span className="font-bold text-slate-200 block">{style.label}</span>
-                    <span className="text-[11px] text-slate-400">{style.desc}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleTestSound(style.id);
-                    }}
-                    className="p-1.5 rounded-lg bg-slate-800 text-emerald-400 hover:bg-slate-700"
-                    title="Test Audio"
+                  className="w-20 accent-emerald-500 cursor-pointer h-1.5"
+                  title="Alert Chime Volume"
+                />
+              </div>
+            </div>
+
+            {/* Sound Style Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {soundStyles.map((style) => {
+                const isSelected = settings.alerts.soundStyle === style.id;
+                const isAuditioning = auditioningSound === style.id;
+
+                return (
+                  <div
+                    key={style.id}
+                    className={`relative p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 ${
+                      isSelected
+                        ? "bg-emerald-500/10 border-emerald-500/50 shadow-lg shadow-emerald-500/5"
+                        : "bg-slate-900/70 border-slate-800/90 hover:border-slate-700/90"
+                    }`}
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                  </button>
-                </div>
-              ))}
+                    {/* Header Info */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-heading font-bold text-white text-sm">
+                            {style.name}
+                          </span>
+                          <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                            {style.toneTag}
+                          </span>
+                          {isSelected && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                              <Check className="w-2.5 h-2.5" />
+                              DEFAULT
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          {style.desc}
+                        </p>
+                        <span className="text-[10px] font-mono-code text-slate-500 block">
+                          {style.frequency}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Action Bar: Audition / Play & Select as Default */}
+                    <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                      {/* Explicit Play / Audition Button */}
+                      <button
+                        type="button"
+                        onClick={(e) => handleAuditionSound(style.id, e)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                          isAuditioning
+                            ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 scale-95"
+                            : "bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 border border-slate-700"
+                        }`}
+                        title={`Audition ${style.name} tone`}
+                      >
+                        {isAuditioning ? (
+                          <>
+                            {/* Animated Sound Wave Equalizer Bars */}
+                            <div className="flex items-end gap-0.5 h-3">
+                              <span className="w-0.5 h-2 bg-slate-950 rounded-full animate-bounce" />
+                              <span className="w-0.5 h-3 bg-slate-950 rounded-full animate-pulse" />
+                              <span className="w-0.5 h-1.5 bg-slate-950 rounded-full animate-bounce" />
+                            </div>
+                            <span className="font-bold">Playing...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>Play Tone</span>
+                          </>
+                        )}
+                      </button>
+
+                      {/* Select as Default Button */}
+                      {isSelected ? (
+                        <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5 pr-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Active Default</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectDefaultSound(style.id)}
+                          className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 text-xs font-medium transition-all cursor-pointer"
+                        >
+                          Set as Default
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
