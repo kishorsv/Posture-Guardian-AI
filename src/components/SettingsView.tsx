@@ -434,13 +434,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       {/* Explicit Play / Audition Button */}
                       <button
                         type="button"
+                        id={`btn-play-preview-${style.id}`}
                         onClick={(e) => handleAuditionSound(style.id, e)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                           isAuditioning
                             ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30 scale-95"
-                            : "bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 border border-slate-700"
+                            : "bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 border border-slate-700 active:scale-95"
                         }`}
-                        title={`Audition ${style.name} tone`}
+                        title={`Audition and preview ${style.name} tone`}
                       >
                         {isAuditioning ? (
                           <>
@@ -454,8 +455,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           </>
                         ) : (
                           <>
-                            <Play className="w-3 h-3 fill-current" />
-                            <span>Play Tone</span>
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span className="font-semibold">Play</span>
                           </>
                         )}
                       </button>
@@ -464,15 +465,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       {isSelected ? (
                         <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5 pr-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Active Default</span>
+                          <span>Selected Default</span>
                         </span>
                       ) : (
                         <button
                           type="button"
+                          id={`btn-select-default-${style.id}`}
                           onClick={() => handleSelectDefaultSound(style.id)}
-                          className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 text-xs font-medium transition-all cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 text-xs font-medium transition-all cursor-pointer active:scale-95"
                         >
-                          Set as Default
+                          Select Default
                         </button>
                       )}
                     </div>

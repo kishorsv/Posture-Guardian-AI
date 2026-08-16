@@ -157,7 +157,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 font-mono-code text-xs text-slate-300 grid grid-cols-2 gap-3">
             <div className="text-left">
               <span className="text-slate-500 block text-[10px] uppercase font-bold">Natural Zone</span>
-              <span className="text-emerald-400 font-bold text-base">
+              <span className="text-emerald-400 font-bold text-base animate-natural-pulse">
                 {isCameraActive ? `${metrics.score}%` : "94%"}
               </span>
             </div>
@@ -428,7 +428,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <span className="font-mono-code text-slate-400 uppercase font-bold">
                   Natural Posture Range
                 </span>
-                <span className="font-mono-code font-bold text-emerald-400 text-sm">
+                <span className="font-mono-code font-bold text-emerald-400 text-sm animate-natural-pulse">
                   {isCameraActive ? `${metrics.score}%` : "94%"}
                 </span>
               </div>

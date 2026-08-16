@@ -82,6 +82,14 @@ export const AmbientFocusTimer: React.FC<AmbientFocusTimerProps> = ({
   const remainingMins = Math.floor(remainingSeconds / 60);
   const remainingSecs = remainingSeconds % 60;
 
+  // Status check for living guardian pulse
+  const isNaturalStatus =
+    !isCameraActive ||
+    metrics.score >= 80 ||
+    metrics.statusLabel.toLowerCase().includes("natural") ||
+    metrics.statusLabel.toLowerCase().includes("calibrated") ||
+    metrics.statusLabel.toLowerCase().includes("good");
+
   return (
     <div
       className={`relative flex flex-col items-center justify-center select-none ${className}`}
@@ -195,7 +203,7 @@ export const AmbientFocusTimer: React.FC<AmbientFocusTimerProps> = ({
             strokeDasharray={scoreCircumference}
             strokeDashoffset={scoreDashOffset}
             strokeLinecap="round"
-            className="transition-all duration-500 ease-out"
+            className={`transition-all duration-500 ease-out ${isNaturalStatus ? "animate-natural-aura" : ""}`}
           />
         </svg>
 
@@ -203,9 +211,14 @@ export const AmbientFocusTimer: React.FC<AmbientFocusTimerProps> = ({
         {/* CENTER CONTENT: POSTURE METRICS & AMBIENT STATUS          */}
         {/* ========================================================= */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+          {/* Living Guardian Subtle Emerald Aura Glow when Natural */}
+          {isNaturalStatus && (
+            <div className="absolute w-24 h-24 rounded-full bg-emerald-500/15 blur-xl pointer-events-none animate-natural-aura" />
+          )}
+
           {/* Top subtle indicator badge */}
           {focusSession.isActive ? (
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono-code font-bold text-emerald-300 mb-0.5 animate-pulse">
+            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono-code font-bold text-emerald-300 mb-0.5 animate-pulse relative z-10">
               <Timer className="w-2.5 h-2.5 text-emerald-400" />
               <span>
                 {remainingMins.toString().padStart(2, "0")}:
@@ -213,24 +226,31 @@ export const AmbientFocusTimer: React.FC<AmbientFocusTimerProps> = ({
               </span>
             </div>
           ) : (
-            <span className="text-[9px] font-mono-code uppercase font-bold tracking-widest text-slate-400 mb-0.5">
+            <span className="text-[9px] font-mono-code uppercase font-bold tracking-widest text-slate-400 mb-0.5 relative z-10">
               POSTURE
             </span>
           )}
 
-          {/* Big Score Typography */}
-          <div className="flex items-baseline justify-center">
+          {/* Big Score Typography with Living Guardian subtle emerald pulse */}
+          <div
+            id="posture-quality-score-value"
+            className={`flex items-baseline justify-center relative z-10 ${
+              isNaturalStatus ? "animate-natural-pulse" : ""
+            }`}
+          >
             <span
               className="font-heading text-4xl sm:text-5xl font-black tracking-tight"
               style={{ color: getScoreColor() }}
             >
               {scoreValue}
             </span>
-            <span className="text-sm font-bold text-slate-400 ml-0.5">%</span>
+            <span className={`text-sm font-bold ml-0.5 ${isNaturalStatus ? "text-emerald-400/80" : "text-slate-400"}`}>
+              %
+            </span>
           </div>
 
           {/* Status Label */}
-          <span className="text-[10px] font-semibold text-slate-300 max-w-[120px] truncate mt-0.5">
+          <span className="text-[10px] font-semibold text-slate-300 max-w-[120px] truncate mt-0.5 relative z-10">
             {isCameraActive
               ? metrics.statusLabel
               : "Calibrated & Ready"}

@@ -73,3 +73,39 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(16, 185, 129, 0.6);
 }
+
+/* Living Guardian Subtle Pulse Animation for Natural Posture Quality */
+@keyframes naturalScorePulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.2));
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.65));
+    opacity: 1;
+  }
+}
+
+@keyframes naturalAuraPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.06);
+  }
+}
+
+.animate-natural-pulse {
+  animation: naturalScorePulse 3.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  display: inline-block;
+  transform-origin: center center;
+}
+
+.animate-natural-aura {
+  animation: naturalAuraPulse 3.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
