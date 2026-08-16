@@ -1,0 +1,12 @@
+{
+  "name": "Posture Guardian AI",
+  "description": "Real-time AI posture & focus guardian for coding, studying, and desk work with live pose landmark tracking, smart alerts, ergonomics optimizer, and AI coach.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
+
